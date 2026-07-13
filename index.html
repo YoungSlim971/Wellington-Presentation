@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wellington Pilot — Présentation</title>
+<style>
+  :root {
+    --bg: #0D0D0D; --card: #1A1A1A; --card-alt: #222222;
+    --text: #F3E9D2; --sub: #A2A2A2;
+    --brand: #8B1A1A; --gold: #D4AF37; --ok: #3FAF5A;
+    --line: rgba(255,255,255,.07); --divider: rgba(255,255,255,.05);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  }
+
+  /* ── Chrome global ─────────────────────────────────────── */
+  #progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0;
+    background: linear-gradient(90deg, var(--brand), var(--gold));
+    z-index: 50; transition: width .15s linear;
+  }
+  #rail {
+    position: fixed; right: 22px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 10px; z-index: 50;
+  }
+  #rail button {
+    width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--sub);
+    background: transparent; padding: 0; cursor: pointer; transition: all .25s;
+  }
+  #rail button.on { background: var(--gold); border-color: var(--gold); transform: scale(1.3); }
+  #rail button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  #hint {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; color: var(--sub); letter-spacing: .08em; z-index: 40;
+    opacity: .7; transition: opacity .5s;
+  }
+  #hint.gone { opacity: 0; }
+  kbd {
+    font-family: inherit; border: 1px solid var(--line); border-radius: 5px;
+    padding: 1px 7px; font-size: 11px; background: var(--card);
+  }
+
+  /* ── Slides ────────────────────────────────────────────── */
+  .slide {
+    min-height: 100vh; min-height: 100dvh; scroll-snap-align: start;
+    display: flex; align-items: center; justify-content: center;
+    padding: 64px clamp(24px, 6vw, 96px); position: relative;
+  }
+  .slide + .slide { border-top: 1px solid var(--divider); }
+  .inner { width: 100%; max-width: 1020px; }
+  body.single-slide { overflow: hidden; }
+  body.single-slide .slide { display: none; }
+  body.single-slide .slide.single-target { display: flex; }
+  body.single-slide #rail, body.single-slide #hint, body.single-slide #progress { display: none; }
+
+  .eyebrow {
+    font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--gold); margin: 0 0 18px;
+  }
+  .eyebrow .n { color: var(--sub); font-weight: 400; margin-right: 14px; }
+  h1, h2 { text-wrap: balance; line-height: 1.08; letter-spacing: -.015em; margin: 0; }
+  h1 { font-size: clamp(44px, 7vw, 76px); font-weight: 800; }
+  h2 { font-size: clamp(30px, 4.6vw, 48px); font-weight: 800; margin-bottom: 22px; }
+  .lead { font-size: clamp(17px, 1.6vw, 20px); color: var(--sub); line-height: 1.55; max-width: 62ch; margin: 0 0 34px; }
+  .lead strong { color: var(--text); font-weight: 600; }
+  .gold { color: var(--gold); }
+
+  /* ── Composants Wellington ─────────────────────────────── */
+  .cards { display: grid; gap: 14px; }
+  .cards.c2 { grid-template-columns: repeat(2, 1fr); }
+  .cards.c3 { grid-template-columns: repeat(3, 1fr); }
+  .cards.c4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 860px) { .cards.c3, .cards.c4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .cards.c2, .cards.c3, .cards.c4 { grid-template-columns: 1fr; } .slide { padding: 48px 20px; } #rail { display: none; } }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 22px 22px 20px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+  .card p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--sub); }
+  .card .tag {
+    display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--brand); background: rgba(139,26,26,.16);
+    border-radius: 999px; padding: 4px 10px; margin-bottom: 12px;
+  }
+  .card.hl { border-color: rgba(212,175,55,.35); }
+  .card.hl .tag { color: var(--gold); background: rgba(212,175,55,.12); }
+
+  .pill {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; padding: 5px 12px; border-radius: 999px;
+    background: rgba(139,26,26,.16); color: #d98c8c; margin: 0 6px 8px 0;
+  }
+  .pill.g { background: rgba(212,175,55,.12); color: var(--gold); }
+  .pill.v { background: rgba(63,175,90,.12); color: var(--ok); }
+
+  .kpis { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 36px; }
+  .kpi {
+    flex: 1 1 180px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 20px 22px;
+  }
+  .kpi b {
+    display: block; font-size: 40px; font-weight: 800; letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums; line-height: 1.1;
+  }
+  .kpi.hl b { color: var(--gold); }
+  .kpi span { font-size: 12px; color: var(--sub); letter-spacing: .06em; text-transform: uppercase; }
+
+  .flow { display: flex; gap: 0; align-items: stretch; margin: 30px 0 8px; flex-wrap: wrap; }
+  .step { flex: 1 1 180px; position: relative; padding-right: 34px; min-width: 180px; }
+  .step:last-child { padding-right: 0; }
+  .step::after {
+    content: "→"; position: absolute; right: 8px; top: 42px;
+    color: var(--brand); font-size: 22px; font-weight: 700;
+  }
+  .step:last-child::after { content: none; }
+  .step .no {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--brand); color: var(--text);
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .step h3 { margin: 0 0 6px; font-size: 15px; }
+  .step p { margin: 0; font-size: 13px; color: var(--sub); line-height: 1.5; }
+
+  .note {
+    border-left: 3px solid var(--gold); background: rgba(212,175,55,.06);
+    border-radius: 0 12px 12px 0; padding: 16px 20px; margin-top: 26px;
+    font-size: 14.5px; line-height: 1.55; max-width: 70ch;
+  }
+  .note b { color: var(--gold); }
+
+  ul.feats { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 40px; max-width: 860px; }
+  ul.feats li { padding: 7px 0 7px 24px; position: relative; font-size: 14.5px; color: var(--sub); break-inside: avoid; }
+  ul.feats li::before { content: ""; position: absolute; left: 0; top: 14px; width: 10px; height: 3px; background: var(--brand); border-radius: 2px; }
+  ul.feats li strong { color: var(--text); font-weight: 600; }
+  @media (max-width: 700px) { ul.feats { columns: 1; } }
+
+  /* Conversation IA */
+  .chat { display: flex; flex-direction: column; gap: 12px; max-width: 640px; margin-top: 26px; }
+  .msg { padding: 13px 18px; border-radius: 16px; font-size: 14.5px; line-height: 1.5; max-width: 85%; }
+  .msg.user { align-self: flex-end; background: var(--brand); border-bottom-right-radius: 4px; }
+  .msg.ia { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 4px; color: var(--sub); }
+  .msg.ia b { color: var(--text); }
+  .msg .ok { color: var(--ok); font-weight: 700; }
+
+  /* Couverture */
+  .cover { text-align: left; }
+  .cover .rule { width: 84px; height: 4px; background: var(--gold); border-radius: 2px; margin: 30px 0; transform-origin: left; }
+  .cover .badge {
+    display: inline-flex; align-items: center; gap: 9px; font-size: 13px; color: var(--sub);
+    border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 9px 18px;
+  }
+  .cover .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .monogram {
+    position: absolute; right: -4vw; top: 50%; transform: translateY(-50%);
+    font-size: clamp(300px, 42vw, 620px); font-weight: 800; color: rgba(139,26,26,.10);
+    user-select: none; pointer-events: none; line-height: 1;
+  }
+
+  .closing { text-align: center; }
+  .closing .rule { margin: 30px auto; }
+
+  /* Versions iPhone / iPad en développement */
+  .platforms { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 26px; }
+  .platform-card {
+    display: grid; grid-template-columns: 132px 1fr; gap: 20px; align-items: center;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px;
+  }
+  .platform-card.ipad { border-color: rgba(212,175,55,.28); }
+  .device-wrap { display: flex; align-items: center; justify-content: center; min-height: 156px; }
+  .device-shell {
+    border: 2px solid rgba(243,233,210,.42); background: #080808; padding: 7px;
+    box-shadow: 0 16px 34px rgba(0,0,0,.28);
+  }
+  .device-shell.phone { width: 78px; height: 150px; border-radius: 19px; }
+  .device-shell.tablet { width: 128px; height: 94px; border-radius: 13px; }
+  .device-screen {
+    height: 100%; border-radius: inherit; padding: 10px 7px 7px;
+    background: linear-gradient(145deg, #171717, #101010); position: relative; overflow: hidden;
+  }
+  .device-screen::before {
+    content: ""; position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
+    width: 24%; height: 3px; border-radius: 4px; background: rgba(243,233,210,.28);
+  }
+  .mini-title { width: 48%; height: 6px; border-radius: 4px; background: var(--brand); margin: 5px 0 8px; }
+  .mini-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+  .mini-kpis i, .mini-row { display: block; border-radius: 4px; background: rgba(243,233,210,.10); }
+  .mini-kpis i { height: 25px; border: 1px solid rgba(212,175,55,.14); }
+  .mini-row { height: 8px; margin-top: 5px; }
+  .mini-row.gold { width: 72%; background: rgba(212,175,55,.32); }
+  .platform-copy .dev-label {
+    display: inline-block; color: var(--gold); background: rgba(212,175,55,.11);
+    border-radius: 999px; padding: 4px 9px; font-size: 9.5px; font-weight: 800;
+    letter-spacing: .1em; text-transform: uppercase; margin-bottom: 9px;
+  }
+  .platform-copy h3 { margin: 0 0 9px; font-size: 20px; }
+  .platform-copy ul { list-style: none; padding: 0; margin: 0; }
+  .platform-copy li { color: var(--sub); font-size: 12.5px; line-height: 1.45; padding: 3px 0 3px 15px; position: relative; }
+  .platform-copy li::before { content: "·"; position: absolute; left: 2px; color: var(--gold); font-weight: 800; }
+  .roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .roadmap-item { border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; background: rgba(255,255,255,.02); }
+  .roadmap-item b { display: block; font-size: 11px; color: var(--text); margin-bottom: 4px; }
+  .roadmap-item span { display: block; font-size: 11px; color: var(--sub); line-height: 1.4; }
+  @media (max-width: 820px) {
+    .platforms { grid-template-columns: 1fr; }
+    .platform-card { grid-template-columns: 110px 1fr; }
+    .device-wrap { min-height: 118px; }
+    .device-shell.phone { width: 62px; height: 116px; }
+    .device-shell.tablet { width: 104px; height: 76px; }
+    .roadmap { grid-template-columns: 1fr; }
+  }
+
+  /* ── Animations ───────────────────────────────────────── */
+  .r { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; transition-delay: calc(var(--i, 0) * 90ms); }
+  .slide.in .r { opacity: 1; transform: none; }
+  .cover .rule { transform: scaleX(0); transition: transform .8s ease .5s; }
+  .slide.in .cover .rule, .slide.in .closing .rule { transform: scaleX(1); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .r, .cover .rule { transition: none !important; opacity: 1 !important; transform: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<nav id="rail" aria-label="Navigation des slides"></nav>
+<div id="hint"><kbd>↓</kbd> ou <kbd>espace</kbd> pour avancer · <kbd>↑</kbd> pour revenir</div>
+
+<!-- 1 · Couverture -->
+<section class="slide" id="s1">
+  <div class="monogram">W</div>
+  <div class="inner cover">
+    <p class="eyebrow r" style="--i:0">Application macOS native · iPhone &amp; iPad en développement</p>
+    <h1 class="r" style="--i:1">Wellington Pilot</h1>
+    <div class="rule"></div>
+    <p class="lead r" style="--i:2"><strong>Tout le restaurant, piloté depuis un seul écran.</strong><br>
+      Services, réservations, salle, équipe, rapports — et une IA qui connaît la maison.</p>
+    <span class="badge r" style="--i:3"><span class="dot"></span> Mac en production · versions mobiles en développement</span>
+  </div>
+</section>
+
+<!-- 2 · Le problème -->
+<section class="slide">
+  <div class="inner">
+    <p class="eyebrow r" style="--i:0"><span class="n">01</span>Le point de départ</p>
+    <h2 class="r" style="--i:1">Chaque soir, les chiffres existent.<br>Ils sont juste inutilisables.</h2>
+    <div class="cards c3" style="margin-top:34px">
+      <div class="card r" style="--i:2"><span class="tag">Éparpillé</span>
+        <h3>Des comptes rendus WhatsApp</h3><p>La clôture de chaque service dort dans un fil de messages. Impossible à retrouver dans un mois, impossible à comparer sur l'année.</p></div>
+      <div class="card r" style="--i:3"><span class="tag">Ressaisie</span>
+        <h3>Du papier et des tableurs</h3><p>Réservations sur carnet, acomptes notés de tête, planning refait chaque semaine. Chaque information est saisie deux ou trois fois.</p></div>
+      <div class="card r" style="--i:4"><span class="tag">À l'instinct</span>
+        <h3>Des décisions sans données</h3><p>Combien de couverts samedi ? Combien de personnes prévoir ? On devine — et on paie les soirs où l'on devine mal.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · La solution -->
+<section class="slide">
+  <div class="inner">
+    <p class="eyebrow r" style="--i:0"><span class="n">02</span>La réponse</p>
+    <h2 class="r" style="--i:1">Une seule application. Zéro ressaisie.</h2>
+    <p class="lead r" style="--i:2">Le message que l'équipe envoie déjà suffit : Wellington Pilot le transforme
+      en tableaux de bord, prévisions, plannings et rapports. Le reste de la maison — réservations,
+      salle, commandes de groupe — vit dans la même application, et les modules se parlent entre eux.</p>
+    <div class="kpis">
+      <div class="kpi r" style="--i:3"><b data-count="16">0</b><span>modules complets</span></div>
+      <div class="kpi r" style="--i:4"><b data-count="13">0</b><span>champs extraits d'un message</span></div>
+      <div class="kpi hl r" style="--i:5"><b data-count="31">0</b><span>outils exposés à l'IA</span></div>
+      <div class="kpi r" style="--i:6"><b>0</b><span>ressaisie nécessaire</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · Saisie -->
+<section class="slide">
+  <div class="inner">
+    <p class="eyebrow r" style="--i:0"><span class="n">03</span>Le quotidien</p>
+    <h2 class="r" style="--i:1">Le message WhatsApp devient un service.</h2>
+    <div class="flow">
+      <div class="step r" style="--i:2"><div class="no">1</div><h3>Coller</h3><p>Le compte rendu de clôture, tel que l'équipe l'envoie déjà.</p></div>
+      <div class="step r" style="--i:3"><div class="no">2</div><h3>Vérifier</h3><p>13 champs extraits automatiquement : CA, couverts, espèces, CB, pourboires, fidélité, fonds de caisse…</p></div>
+      <div class="step r" style="--i:4"><div class="no">3</div><h3>Enregistrer</h3><p>Service créé — avec le CA du matin, les achats de caisse et les acomptes détectés dans le message.</p></div>
+    </div>
+    <div class="note r" style="--i:5"><b>Garde-fou.</b> Impossible d'enregistrer deux fois le même service :
+      l'application détecte le doublon jour + créneau et demande explicitement avant de remplacer.
+      La saisie manuelle existe aussi, ticket moyen calculé automatiquement.</div>
+  </div>
+</section>
+
+<!-- 5 · Analyse -->
+<section class="slide">
+  <div class="inner">
+    <p class="eyebrow r" style="--i:0"><span class="n">04</span>Voir clair</p>
+    <h2 class="r" style="--i:1">Le tableau de bord répond avant qu'on ne demande.</h2>
+    <ul class="feats" style="margin-top:26px">
+      <li class="r" style="--i:2"><strong>Courbe du CA sur 30 jours</strong> — courbe ou barres, au choix</li>
+      <li class="r" style="--i:3"><strong>Aujourd'hui · Semaine · Mois</strong> — toujours comparés à la période précédente</li>
+      <li class="r" style="--i:4"><strong>Couverts réservés à venir</strong> — un clic ouvre la salle du service concerné</li>
+      <li class="r" style="--i:5"><strong>Répartition des paiements</strong> — espèces, CB, tickets restaurant, fidélité</li>
+      <li class="r" style="--i:6"><strong>Records du mois</strong> — meilleur service, service le plus calme</li>
+      <li class="r" style="--i:7"><strong>Historique complet</strong> — recherche, filtres, édition, chaque service retrouvable en secondes</li>
+    </ul>
+    <div class="note r" style="--i:8"><b>La règle que les tableurs ratent.</b> Au Wellington, le chiffre du matin
+      est déjà compris dans celui du midi. L'application le sait et ne compte jamais un euro deux fois —
+      vérifié par des tests automatiques.</div>
+  </div>
+</section>
+
+<!-- 6 · Prédictions -->
+<section class="slide">
+  <div class="inner">
+    <p class="eyebrow r" style="--i:0"><span class="n">05</span>Anticiper</p>
+    <h2 class="r" style="--i:1">On ne subit plus le coup de feu.<br>On le prévoit.</h2>
+    <div class="cards c2" style="margin-top:30px">
+      <div class="card r" style="--i:2"><span class="tag">Prévision</span>
+        <h3>Fourchette chiffrée pour chaque service à venir</h3>
+        <p>CA minimum/maximum, couverts, ticket moyen probable, niveau d'activité — appuyés sur l'historique réel,
+        les réservations déjà prises et la pondération des semaines récentes.</p></div>
+      <div class="card r" style="--i:3"><span class="tag">Météo</span>
+        <h3>La pluie est dans le calcul</h3>
+        <p>Prévisions météo officielles (Apple WeatherKit) intégrées automatiquement comme facteur d'ajustement.</p></div>
+      <div class="card r" style="--i:4"><span class="tag">Apprentissage</span>
+        <h3>Un modèle entraîné sur VOS données</h3>
+        <p>Core ML apprend les habitudes du Wellington — avec repli statistique si le modèle n'est pas entraîné.</p></div>
+      <div class="card hl r" style="--i:5"><span class="tag">Contrôle</span>
+        <h3>Prévu contre réalisé</h3>
+        <p>Chaque prédiction est confrontée au résultat réel : on sait exactement à quel point s'y fier.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · Planning -->
+<section class="slide">
+  <div class="inner">
+    <p class="eyebrow r" style="--i:0"><span class="n">06</span>L'équipe</p>
+    <h2 class="r" style="--i:1">Le planning qui prévient avant l'erreur.</h2>
+    <ul class="feats" style="margin-top:26px">
+      <li class="r" style="--i:2"><strong>4 vues</strong> — semaine, jour, par employé, liste</li>
+      <li class="r" style="--i:3"><strong>Contrats CDI / Extra</strong> avec quotas d'heures mensuels suivis</li>
+      <li class="r" style="--i:4"><strong>Moteur d'alertes</strong> — dépassements d'heures, trous de planning, conflits</li>
+      <li class="r" style="--i:5"><strong>Staffing prédictif</strong> — l'effectif recommandé en face de l'affluence prévue</li>
+      <li class="r" style="--i:6"><strong>Export PDF</strong> de la semaine, prêt à afficher en cuisine</li>
+      <li class="r" style="--i:7"><strong>Création vocale</strong> d'un shift via Siri</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8 · Réservations -->
+<section class="slide">
+  <div class="inner">
+    <p class="eyebrow r" style="--i:0"><span class="n">07</span>La soirée</p>
+    <h2 class="r" style="--i:1">Une saisie. Quatre modules au courant.</h2>
+    <div class="flow">
+      <div class="step r" style="--i:2"><div class="no">1</div><h3>Réservation</h3><p>Le hub central : toute réservation saisie n'importe où s'y retrouve.</p></div>
+      <div class="step r" style="--i:3"><div class="no">2</div><h3>Acompte</h3><p>Encaissé, CB ou espèces, soldé — badges cliquables vers la salle et la commande.</p></div>
+      <div class="step r" style="--i:4"><div class="no">3</div><h3>Plan de salle</h3><p>Placement en un clic, proposition de plan automatique, fusion de tables, conflits détectés.</p></div>
+      <div class="step r" style="--i:5"><div class="no">4</div><h3>Commande 10+</h3><p>Une ligne par couvert depuis la vraie carte — fiches cuisine et salle prêtes à imprimer.</p></div>
+    </div>
+    <div class="note r" style="--i:6"><b>Sur le terrain.</b> Le briefing de la salle s'exporte en une image
+      pour l'équipe ; les fiches cuisine/salle partent en PDF, CSV ou Word ; les allergies signalées
+      dans la commande remontent en alerte.</div>
+  </div>
+</section>
+
+<!-- 9 · Rapports -->
+<section class="slide">
+  <div class="inner">
+    <p class="eyebrow r" style="--i:0"><span class="n">08</span>Restituer</p>
+    <h2 class="r" style="--i:1">Le mensuel qui prenait une soirée<br>prend dix secondes.</h2>
+    <div class="cards c2" style="margin-top:30px">
+      <div class="card r" style="--i:2"><span class="tag">PDF</span>
+        <h3>Rapport riche sur plusieurs pages</h3>
+        <p>KPI, comparaison à la période précédente, graphiques, tendances, détail des services, observations,
+        recommandations. Modules activables, rendu d'impression professionnel.</p></div>
+      <div class="card r" style="--i:3"><span class="tag">WhatsApp</span>
+        <h3>Le même rapport, en texte</h3>
+        <p>Prêt à coller dans la conversation du propriétaire — chiffres strictement identiques au PDF.</p></div>
+    </div>
+    <p class="lead r" style="--i:4; margin-top:26px">Hebdomadaire ou mensuel, envoyé par e-mail en un clic.
+      Comparaison toujours contre la période immédiatement précédente — jamais de chiffre inventé.</p>
+  </div>
+</section>
+
+<!-- 10 · Intelligence locale -->
+<section class="slide">
+  <div class="inner">
+    <p class="eyebrow r" style="--i:0"><span class="n">09</span>L'assistant discret</p>
+    <h2 class="r" style="--i:1">Wellington Intelligence,<br>100&nbsp;% sur le Mac.</h2>
+    <p class="lead r" style="--i:2">Un étage d'analyse permanente qui ne coûte rien et ne fuit rien :
+      <strong>aucune donnée ne quitte l'ordinateur.</strong></p>
+    <div class="cards c3">
+      <div class="card r" style="--i:3"><span class="tag">Vigie</span><h3>Anomalies détectées</h3><p>Écarts de caisse répétés, chute inhabituelle de CA, service atypique : signalés automatiquement.</p></div>
+      <div class="card r" style="--i:4"><span class="tag">Conseil</span><h3>Recommandations</h3><p>Staffing, tendances, stock prévisionnel — chiffrés à partir de l'historique de la maison.</p></div>
+      <div class="card r" style="--i:5"><span class="tag">Dialogue</span><h3>Assistant local</h3><p>« C'était comment mardi ? » — réponse immédiate grâce à Apple Intelligence, même sans internet.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · IA connectée -->
+<section class="slide">
+  <div class="inner">
+    <p class="eyebrow r" style="--i:0"><span class="n">10</span>Le grand différenciateur</p>
+    <h2 class="r" style="--i:1">L'IA ne raconte pas le restaurant.<br><span class="gold">Elle le pilote.</span></h2>
+    <p class="lead r" style="--i:2">Claude et ChatGPT sont branchés sur un serveur privé : ils voient tout ce que
+      voit l'application — la salle, la carte, les prédictions — et peuvent <strong>agir pour de vrai</strong>,
+      sous votre contrôle.</p>
+    <div class="chat">
+      <div class="msg user r" style="--i:3">Qui est placé samedi soir, et quelles tables restent libres&nbsp;?</div>
+      <div class="msg ia r" style="--i:4"><b>Famille Martin (6)</b> — tables 4+5 fusionnées · <b>Groupe Léa (12)</b> — grande tablée terrasse.<br>Libres : 3 tables de 2, 1 table de 4.</div>
+      <div class="msg user r" style="--i:5">Ajoute une réservation Dupont, 4 couverts, demain 20&nbsp;h.</div>
+      <div class="msg ia r" style="--i:6"><span class="ok">✓ Appliquée en 22 secondes</span> — visible dans l'app, tracée dans le journal.</div>
+    </div>
+    <div class="note r" style="--i:7"><b>Sous contrôle, toujours.</b> L'IA n'écrit jamais directement dans les
+      données : chaque action passe par une file que votre Mac applique — validation manuelle ou automatique,
+      4 niveaux de risque au choix, débrayable en un clic, tout est journalisé. Et quand elle génère un
+      document, c'est l'application elle-même qui le fabrique : PDF, planning, fiche cuisine ou plan de salle
+      strictement identiques aux vôtres.</div>
+  </div>
+</section>
+
+<!-- 12 · Sécurité -->
+<section class="slide">
+  <div class="inner">
+    <p class="eyebrow r" style="--i:0"><span class="n">11</span>Confiance</p>
+    <h2 class="r" style="--i:1">Vos données, d'abord.</h2>
+    <ul class="feats" style="margin-top:26px">
+      <li class="r" style="--i:2"><strong>Local d'abord</strong> — l'application fonctionne intégralement sans internet</li>
+      <li class="r" style="--i:3"><strong>Cloud privé</strong> — copie sécurisée, accessible uniquement aux comptes autorisés du restaurant</li>
+      <li class="r" style="--i:4"><strong>Comptes sécurisés</strong> — sessions conservées dans le trousseau Apple, droits partagés sans partager les identifiants</li>
+      <li class="r" style="--i:5"><strong>Sauvegarde complète en un clic</strong> — tout réimportable, sans doublon</li>
+      <li class="r" style="--i:6"><strong>Jamais de migration destructive</strong> — zéro perte depuis janvier 2026</li>
+      <li class="r" style="--i:7"><strong>Ni pub, ni revente, ni entraînement d'IA</strong> sur vos données — politique écrite</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 13 · Mobilité -->
+<section class="slide" id="mobile">
+  <div class="inner">
+    <p class="eyebrow r" style="--i:0"><span class="n">12</span>Mobilité en cours</p>
+    <h2 class="r" style="--i:1">Le pilotage sort du bureau.</h2>
+    <p class="lead r" style="--i:2">Une application universelle <strong>iPhone et iPad</strong> est en cours de développement.
+      Elle reprend les mêmes données que le Mac grâce au cloud privé, sans double saisie et avec une interface adaptée à chaque écran.</p>
+
+    <div class="platforms">
+      <div class="platform-card r" style="--i:3">
+        <div class="device-wrap" aria-hidden="true">
+          <div class="device-shell phone"><div class="device-screen">
+            <div class="mini-title"></div><div class="mini-kpis"><i></i><i></i><i></i><i></i></div>
+            <span class="mini-row gold"></span><span class="mini-row"></span><span class="mini-row"></span>
+          </div></div>
+        </div>
+        <div class="platform-copy">
+          <span class="dev-label">En développement</span>
+          <h3>iPhone · le terrain</h3>
+          <ul>
+            <li>Tableau de bord et historique synchronisés</li>
+            <li>Saisie rapide d'un service depuis la salle</li>
+            <li>Réservations, appel client et import depuis l'Agenda</li>
+            <li>Planning compact, alertes et plan de salle tactile</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="platform-card ipad r" style="--i:4">
+        <div class="device-wrap" aria-hidden="true">
+          <div class="device-shell tablet"><div class="device-screen">
+            <div class="mini-title"></div><div class="mini-kpis"><i></i><i></i><i></i><i></i></div>
+            <span class="mini-row gold"></span><span class="mini-row"></span>
+          </div></div>
+        </div>
+        <div class="platform-copy">
+          <span class="dev-label">En adaptation</span>
+          <h3>iPad · le poste mobile</h3>
+          <ul>
+            <li>Navigation latérale automatique sur grand écran</li>
+            <li>Plan de salle et réservations en format confortable</li>
+            <li>Planning équipe optimisé portrait et paysage</li>
+            <li>Rapports, graphiques, prédictions et Intelligence</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="roadmap r" style="--i:5">
+      <div class="roadmap-item"><b>Socle déjà opérationnel</b><span>Connexion, données locales et synchronisation Mac ↔ mobile.</span></div>
+      <div class="roadmap-item"><b>Validation en cours</b><span>Ergonomie tactile, petits écrans et mises en page iPad.</span></div>
+      <div class="roadmap-item"><b>Avant diffusion</b><span>Tests sur appareils réels, stabilité puis préparation de la distribution.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 · Bénéfices -->
+<section class="slide">
+  <div class="inner">
+    <p class="eyebrow r" style="--i:0"><span class="n">13</span>Ce que ça change</p>
+    <h2 class="r" style="--i:1">Moins de saisie. Plus de service.</h2>
+    <div class="kpis">
+      <div class="kpi r" style="--i:2"><b data-count="16">0</b><span>modules</span></div>
+      <div class="kpi r" style="--i:3"><b data-count="100" data-suffix="+">0</b><span>tests automatiques verts</span></div>
+      <div class="kpi r" style="--i:4"><b data-count="4">0</b><span>formats d'export (PDF · PNG · CSV · Word)</span></div>
+      <div class="kpi hl r" style="--i:5"><b>~30&nbsp;s</b><span>entre une demande à l'IA et son application</span></div>
+    </div>
+    <div class="cards c3" style="margin-top:22px">
+      <div class="card r" style="--i:6"><h3>Du temps</h3><p>Rapports en secondes, planning assisté, zéro double saisie.</p></div>
+      <div class="card r" style="--i:7"><h3>De la fiabilité</h3><p>Un chiffre unique et juste, du message WhatsApp au rapport du propriétaire.</p></div>
+      <div class="card r" style="--i:8"><h3>De l'avance</h3><p>L'affluence se prévoit, l'équipe se dimensionne, la salle se prépare.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 · Clôture -->
+<section class="slide">
+  <div class="inner closing">
+    <p class="eyebrow r" style="--i:0">Wellington Pilot</p>
+    <h1 class="r" style="--i:1">Le restaurant,<br>en pilotage.</h1>
+    <div class="rule"></div>
+    <p class="lead r" style="--i:2; margin-left:auto; margin-right:auto">Mac en production · iPhone &amp; iPad en développement · cloud privé · IA sous contrôle.<br>
+      <strong>Prochaine étape : la démonstration en conditions réelles.</strong></p>
+  </div>
+</section>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const rail = document.getElementById('rail');
+  const hint = document.getElementById('hint');
+  const progress = document.getElementById('progress');
+  let current = 0;
+
+  const singleSlideID = new URLSearchParams(location.search).get('slide');
+  const singleSlide = singleSlideID ? document.getElementById(singleSlideID) : null;
+  if (singleSlide?.classList.contains('slide')) {
+    document.body.classList.add('single-slide');
+    singleSlide.classList.add('single-target', 'in');
+  }
+
+  slides.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', 'Slide ' + (i + 1));
+    b.addEventListener('click', () => slides[i].scrollIntoView());
+    rail.appendChild(b);
+  });
+  const dots = [...rail.children];
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        current = slides.indexOf(e.target);
+        dots.forEach((d, i) => d.classList.toggle('on', i === current));
+        if (current > 0) hint.classList.add('gone');
+        e.target.querySelectorAll('[data-count]').forEach(el => {
+          if (el.dataset.done) return;
+          el.dataset.done = '1';
+          const target = +el.dataset.count, t0 = performance.now(), dur = 1100;
+          const suffix = el.dataset.suffix || '';
+          (function tick(t) {
+            const p = Math.min(1, (t - t0) / dur), eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.round(target * eased) + suffix;
+            if (p < 1) requestAnimationFrame(tick);
+          })(t0);
+        });
+      }
+    });
+  }, { threshold: 0.45 });
+  slides.forEach(s => io.observe(s));
+
+  const linkedSlide = location.hash ? document.querySelector(location.hash) : null;
+  if (linkedSlide?.classList.contains('slide')) {
+    linkedSlide.classList.add('in');
+    requestAnimationFrame(() => linkedSlide.scrollIntoView());
+  }
+
+  addEventListener('scroll', () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + '%';
+  }, { passive: true });
+
+  addEventListener('keydown', e => {
+    const fwd = ['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key);
+    const back = ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key);
+    if (!fwd && !back && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    let target = current;
+    if (fwd) target = Math.min(slides.length - 1, current + 1);
+    if (back) target = Math.max(0, current - 1);
+    if (e.key === 'Home') target = 0;
+    if (e.key === 'End') target = slides.length - 1;
+    slides[target].scrollIntoView();
+  });
+</script>
+</body>
+</html>
